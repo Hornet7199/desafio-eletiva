@@ -103,24 +103,35 @@ function renderizarGrafico(historico) {
     grafico.update();
 }
 
+// Uma linha por horario; os 3 setores ficam fixos nas colunas.
 function renderizarTabela(historico) {
-    const todas = SETORES.flatMap(setor => historico[setor] || []);
-    todas.sort((a, b) => b.timestamp.localeCompare(a.timestamp) || a.setor.localeCompare(b.setor));
-    const recentes = todas.slice(0, 15);
+    const porHorario = {};
+    SETORES.forEach(setor => (historico[setor] || []).forEach(l => {
+        (porHorario[l.timestamp] = porHorario[l.timestamp] || {})[setor] = l;
+    }));
+    const horarios = Object.keys(porHorario).sort().reverse().slice(0, 10);
+
     const corpo = document.getElementById("tabelaHistorico");
-    if (recentes.length === 0) {
-        corpo.innerHTML = `<tr><td colspan="6">Aguardando dados do Node-RED...</td></tr>`;
+    if (horarios.length === 0) {
+        corpo.innerHTML = `<tr><td colspan="11">Aguardando dados do Node-RED...</td></tr>`;
         return;
     }
-    corpo.innerHTML = recentes.map(l => `
-        <tr class="${l.alerta ? "linha-alerta" : ""}">
-            <td>${l.timestamp.replace("T", " ")}</td>
-            <td>${NOMES[l.setor] || l.setor}</td>
-            <td>${formatar(l.potenciaKw, 2)}</td>
-            <td>${formatar(l.energiaKwh, 3)}</td>
-            <td>${l.status}</td>
-            <td>${l.alerta ? "&#9888; Acima do limite" : "-"}</td>
-        </tr>`).join("");
+
+    corpo.innerHTML = horarios.map(ts => {
+        const linha = porHorario[ts];
+        let total = 0;
+        const colunas = SETORES.map(setor => {
+            const l = linha[setor];
+            if (!l) return `<td class="inicio-grupo">-</td><td>-</td><td>-</td>`;
+            total += l.potenciaKw;
+            const kw = l.alerta
+                ? `<span class="celula-alerta">&#9888; ${formatar(l.potenciaKw, 2)}</span>`
+                : formatar(l.potenciaKw, 2);
+            const status = `<span class="badge ${l.status === "DESLIGADO" ? "desligado" : ""}">${l.status}</span>`;
+            return `<td class="inicio-grupo">${kw}</td><td>${formatar(l.energiaKwh, 3)}</td><td>${status}</td>`;
+        }).join("");
+        return `<tr><td>${ts.replace("T", " ")}</td>${colunas}<td><strong>${formatar(total, 2)}</strong></td></tr>`;
+    }).join("");
 }
 
 async function atualizar() {

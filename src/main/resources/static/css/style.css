@@ -81,6 +81,16 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4e7eb; }
 th { background: #f5f7fa; color: #52606d; }
 tr.linha-alerta { background: #fff1f1; }
 
+/* Historico: setores fixos nas colunas */
+table.historico th, table.historico td { text-align: center; }
+table.historico th.grupo { color: #ffffff; }
+table.historico th.producao { background: #2f80ed; }
+table.historico th.refrigeracao { background: #00a3a3; }
+table.historico th.iluminacao { background: #f2a900; }
+table.historico .inicio-grupo { border-left: 2px solid #d9e2ec; }
+.celula-alerta { color: #b42318; font-weight: 700; background: #fff1f1; padding: 2px 6px; border-radius: 4px; }
+.legenda { margin: 8px 0 0; font-size: 0.8rem; color: #7b8794; }
+
 footer { padding: 12px 28px 24px; font-size: 0.8rem; color: #7b8794; }
 
 @media (max-width: 900px) {

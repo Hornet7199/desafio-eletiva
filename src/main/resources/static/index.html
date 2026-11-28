@@ -43,14 +43,26 @@
 
     <section class="painel">
         <h2>Histórico recente</h2>
-        <table>
+        <table class="historico">
             <thead>
-            <tr><th>Horário</th><th>Setor</th><th>Potência (kW)</th><th>Energia (kWh)</th><th>Status</th><th>Alerta</th></tr>
+            <tr>
+                <th rowspan="2">Horário</th>
+                <th colspan="3" class="grupo producao">Produção</th>
+                <th colspan="3" class="grupo refrigeracao">Refrigeração</th>
+                <th colspan="3" class="grupo iluminacao">Iluminação</th>
+                <th rowspan="2">Total (kW)</th>
+            </tr>
+            <tr>
+                <th class="inicio-grupo">kW</th><th>kWh</th><th>Status</th>
+                <th class="inicio-grupo">kW</th><th>kWh</th><th>Status</th>
+                <th class="inicio-grupo">kW</th><th>kWh</th><th>Status</th>
+            </tr>
             </thead>
             <tbody id="tabelaHistorico">
-            <tr><td colspan="6">Aguardando dados do Node-RED...</td></tr>
+            <tr><td colspan="11">Aguardando dados do Node-RED...</td></tr>
             </tbody>
         </table>
+        <p class="legenda"><span class="celula-alerta">&#9888; 7,10</span> = acima do limite do setor</p>
     </section>
 </main>
 
