@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #f1f4f8;
+    color: #1f2933;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 28px;
+    background: #12355b;
+    color: #ffffff;
+}
+
+header h1 { margin: 0; font-size: 1.6rem; }
+.subtitulo { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+.conexao { text-align: right; font-size: 0.9rem; }
+
+.indicador {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9aa5b1;
+    margin-right: 6px;
+}
+.indicador.ok { background: #3ecf8e; }
+.indicador.erro { background: #ef4e4e; }
+
+main { padding: 20px 28px; display: grid; gap: 20px; }
+
+.cards { display: grid; grid-template-columns: 1fr 3fr; gap: 16px; }
+.cards-setores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.card, .painel {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.card h2, .painel h2 { margin: 0 0 8px; font-size: 1rem; color: #52606d; }
+.card.total { background: #12355b; color: #ffffff; }
+.card.total h2 { color: #d9e2ec; }
+
+.valor { margin: 4px 0; font-size: 2.2rem; font-weight: 700; }
+.valor small { font-size: 1rem; font-weight: 400; }
+.detalhe { margin: 4px 0; font-size: 0.9rem; }
+
+.card.setor { border-left: 6px solid #3ecf8e; }
+.card.setor.desligado { border-left-color: #9aa5b1; background: #f5f7fa; }
+.card.setor.alerta { border-left-color: #ef4e4e; background: #fff1f1; }
+
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: #3ecf8e;
+}
+.badge.desligado { background: #9aa5b1; }
+.badge.alerta { background: #ef4e4e; }
+
+.alertas { border: 2px solid #ef4e4e; background: #fff1f1; }
+.alertas h2 { color: #b42318; }
+.alertas ul { margin: 0; padding-left: 20px; }
+.oculto { display: none; }
+
+.grafico { position: relative; height: 300px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #e4e7eb; }
+th { background: #f5f7fa; color: #52606d; }
+tr.linha-alerta { background: #fff1f1; }
+
+footer { padding: 12px 28px 24px; font-size: 0.8rem; color: #7b8794; }
+
+@media (max-width: 900px) {
+    .cards, .cards-setores { grid-template-columns: 1fr; }
+}

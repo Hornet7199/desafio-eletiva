@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEnergy 4.0 - Monitoramento de Energia</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+    <div>
+        <h1>SmartEnergy 4.0</h1>
+        <p class="subtitulo">Emulador Java &rarr; MQTT &rarr; EMQX &rarr; Node-RED &rarr; API Spring Boot &rarr; Dashboard</p>
+    </div>
+    <div class="conexao">
+        <span id="indicador" class="indicador"></span>
+        <span id="textoConexao">Conectando...</span><br>
+        <small>Última atualização: <strong id="ultimaAtualizacao">--</strong></small>
+    </div>
+</header>
+
+<main>
+    <section class="cards">
+        <article class="card total">
+            <h2>Potência total</h2>
+            <p class="valor"><span id="potenciaTotal">--</span> <small>kW</small></p>
+            <p class="detalhe">Energia acumulada: <strong id="energiaTotal">--</strong> kWh</p>
+            <p class="detalhe">Setores ligados: <strong id="setoresLigados">--</strong> | Alertas: <strong id="totalAlertas">--</strong></p>
+        </article>
+        <div id="cardsSetores" class="cards-setores"></div>
+    </section>
+
+    <section id="painelAlertas" class="painel alertas oculto">
+        <h2>&#9888; Consumo anormal</h2>
+        <ul id="listaAlertas"></ul>
+    </section>
+
+    <section class="painel">
+        <h2>Consumo por setor (últimas leituras)</h2>
+        <div class="grafico"><canvas id="graficoConsumo"></canvas></div>
+    </section>
+
+    <section class="painel">
+        <h2>Histórico recente</h2>
+        <table>
+            <thead>
+            <tr><th>Horário</th><th>Setor</th><th>Potência (kW)</th><th>Energia (kWh)</th><th>Status</th><th>Alerta</th></tr>
+            </thead>
+            <tbody id="tabelaHistorico">
+            <tr><td colspan="6">Aguardando dados do Node-RED...</td></tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer>Dados reais recebidos pela API. Atualização automática a cada 3 segundos. Armazenamento em memória.</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

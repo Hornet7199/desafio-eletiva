@@ -1,0 +1,80 @@
+# SmartEnergy 4.0 - Emulador Java -> MQTT -> EMQX -> Node-RED -> API Spring Boot -> Dashboard
+#
+# Portas publicadas no computador (host):
+#   8080  -> dashboard e API (aberta)
+#   1880  -> editor do Node-RED  (so 127.0.0.1 por padrao; ver NODERED_BIND no .env)
+#   18083 -> painel do EMQX      (so 127.0.0.1 por padrao; ver EMQX_DASHBOARD_BIND no .env)
+#   1883 (MQTT) NAO e publicada: so os containers da rede interna usam.
+
+name: smartenergy
+
+services:
+  emqx:
+    image: emqx/emqx:5.8.6
+    restart: unless-stopped
+    environment:
+      EMQX_DASHBOARD__DEFAULT_USERNAME: ${EMQX_DASHBOARD_USER:-admin}
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?Defina EMQX_DASHBOARD_PASSWORD no arquivo .env}
+    ports:
+      - "${EMQX_DASHBOARD_BIND:-127.0.0.1}:18083:18083"
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+    networks:
+      - rede-smartenergy
+
+  smartenergy:
+    build: .
+    image: smartenergy:latest
+    restart: unless-stopped
+    depends_on:
+      emqx:
+        condition: service_started
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      MQTT_HOST: emqx
+      MQTT_PORT: 1883
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      SIMULADOR_INTERVALO_MS: ${SIMULADOR_INTERVALO_MS:-5000}
+      SIMULADOR_FUSO_HORARIO: ${TZ:-America/Sao_Paulo}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms64m -Xmx256m}
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8080}:8080"
+    networks:
+      - rede-smartenergy
+
+  nodered:
+    image: nodered/node-red:4.0
+    restart: unless-stopped
+    depends_on:
+      emqx:
+        condition: service_healthy
+      smartenergy:
+        condition: service_started
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      MQTT_HOST: emqx
+      MQTT_PORT: 1883
+      SMARTENERGY_API_URL: http://smartenergy:8080/api/leituras
+    ports:
+      - "${NODERED_BIND:-127.0.0.1}:1880:1880"
+    volumes:
+      # flows.json versionado no projeto fica em ./node-red/data
+      - ./node-red/data:/data
+    networks:
+      - rede-smartenergy
+
+networks:
+  rede-smartenergy:
+    driver: bridge
+
+volumes:
+  emqx-data:
+  emqx-log:
